@@ -8,9 +8,7 @@ const prepareData = (inputString: string) => {
 Part one
 */
 
-export const p1 = (inputString: string) => {
-  const containerIDs = prepareData(inputString);
-
+const calculate = (containerIDs: Array<number>, mostOrLeast: 'most' | 'least') => {
   const occurenceMap = containerIDs.reduce((acc, id) => {
     acc[id] = (acc[id] ?? 0) + 1
     return acc
@@ -18,10 +16,15 @@ export const p1 = (inputString: string) => {
 
   const top3 = Object.entries(occurenceMap)
     .map(([id, occurence]) => [Number(id), occurence])
-    .sort(([_idA, occurenceA], [_idB, occurenceB]) => occurenceB - occurenceA)
+    .sort(([_idA, occurenceA], [_idB, occurenceB]) => mostOrLeast === 'most' ? occurenceB - occurenceA : occurenceA - occurenceB)
     .slice(0, 3)
 
   return top3.reduce((acc, curr) => acc * curr[0], 1)
+}
+
+export const p1 = (inputString: string) => {
+  const containerIDs = prepareData(inputString);
+  return calculate(containerIDs, 'most')
 
 };
 
@@ -29,20 +32,7 @@ export const p1 = (inputString: string) => {
 Part two
 */
 export const p2 = (inputString: string) => {
-  const list = prepareData(inputString);
-
+  const containerIDs = prepareData(inputString);
+  return calculate(containerIDs, 'least')
 };
-
-
-
-function parse(input: string): [number[], number[]] {
-  const row1: number[] = [];
-  const row2: number[] = [];
-  input.split("\r\n").forEach((line) => {
-    const [a, b] = line.trim().split(/\s+/).map(Number);
-    row1.push(a!);
-    row2.push(b!);
-  });
-  return [row1, row2];
-}
 
