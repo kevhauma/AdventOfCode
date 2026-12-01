@@ -38,7 +38,6 @@ const isReportSafe = (report: Array<number>) => {
 };
 
 const isSafeWithTolerance = (report: number[]): boolean => {
-  //Thanks grYs51 ≽^•⩊•^≼
   if (isReportSafe(report)) {
     return true;
   }
@@ -68,4 +67,39 @@ export const p2 = (inputString: string) => {
   const data = prepareData(inputString);
   const reportResults = data.filter(isSafeWithTolerance);
   return reportResults.length;
+};
+
+
+type Input = Array<number[]>;
+
+export function parse(input: string): Input {
+  return input.split("\r\n").map((line) => line.split(/\s+/).map(Number));
+}
+
+const isSafe_2 = (input: number[]): boolean => {
+  const differences = input.slice(1).map((level, i) => level - input[i]!);
+  const allIncreasing = differences.every((diff) => diff >= 1 && diff <= 3);
+  const allDecreasing = differences.every((diff) => diff <= -1 && diff >= -3);
+  return allIncreasing || allDecreasing;
+};
+
+const isSafeWithTolerance_2 = (report: number[]): boolean => {
+  if (isSafe_2(report)) {
+    return true;
+  }
+
+  for (let i = 0; i < report.length; i++) {
+    const newReport = report.slice(0, i).concat(report.slice(i + 1));
+    if (isSafe_2(newReport)) {
+      return true;
+    }
+  }
+
+  return false;
+};
+
+export const p1_other = (input: string): number => parse(input).filter(isSafe_2).length;
+
+export const p2_other = (input: string): number => {
+  return parse(input).filter(isSafeWithTolerance_2).length;
 };
