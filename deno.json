@@ -3,6 +3,7 @@
     "test": "deno --allow-all ./index.ts test",
     "real": "deno --allow-all ./index.ts real",
     "bench": "deno bench --allow-read ./performance.ts",
+    "benchmark": "deno run -A ./scripts/benchmark.ts",
     "scaffold": "deno --allow-all ./scripts/scaffold.ts"
   },
   "imports": {

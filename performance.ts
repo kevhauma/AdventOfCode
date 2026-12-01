@@ -1,67 +1,74 @@
 import fs from "node:fs";
 
-import { readFolders } from "./scripts/readFolders.ts";
 import { tryImport } from "./scripts/tryImport.ts";
 
-type FunctionEntryType = [string, (str: string) => unknown]
+// Solutions contain leftover debug logging; silence it so --json output stays clean.
+console.log = () => {};
 
-const { txtFile, folders, year } = readFolders();
+type FunctionEntryType = [string, (str: string) => unknown];
 
-for (const folder of folders) {
-  const { p1, p2, ...otherFunctions } = await tryImport(
-    `${year}/${folder}/puzzle`
-  );
+const years = fs
+  .readdirSync(".")
+  .filter((name) => /^\d{4}$/.test(name))
+  .toSorted();
 
-  const inputPath = `./${year}/${folder}/${txtFile}.txt`;
-  const inputstring = fs.readFileSync(inputPath, { encoding: "utf8" });
+for (const year of years) {
+  const days = fs
+    .readdirSync(`./${year}`)
+    .filter((name) => name.startsWith("day"))
+    .toSorted();
 
-  const oterhPart1s = Object.entries(otherFunctions).filter(([functionName]) => functionName.includes("1")) as Array<FunctionEntryType>
-  const oterhPart2s = Object.entries(otherFunctions).filter(([functionName]) => functionName.includes("2")) as Array<FunctionEntryType>
+  for (const folder of days) {
+    const inputPath = `./${year}/${folder}/input.txt`;
+    if (!fs.existsSync(inputPath)) continue;
 
-  Deno.bench({
-    name: `${year}/${folder}: Read File`,
-    fn: () => {
-      fs.readFileSync(inputPath, { encoding: "utf8" });
-    },
-  });
+    const module = await tryImport(`${year}/${folder}/puzzle`);
+    if (!module) continue;
 
-  Deno.bench({
-    name: `${year}/${folder}: Own`,
-    group: "Part 1",
-    baseline: true,
-    fn: () => {
-      p1(inputstring);
-    },
-  });
+    const { p1, p2, ...otherFunctions } = module;
+    const inputString = fs.readFileSync(inputPath, { encoding: "utf8" });
 
-  Deno.bench({
-    name: `${year}/${folder}: Own`,
-    group: "Part 2",
-    baseline: true,
-    fn: () => {
-      p2(inputstring);
-    },
-  });
+    const otherPart1s = Object.entries(otherFunctions).filter(([name]) =>
+      name.includes("1")
+    ) as Array<FunctionEntryType>;
+    const otherPart2s = Object.entries(otherFunctions).filter(([name]) =>
+      name.includes("2")
+    ) as Array<FunctionEntryType>;
 
-  oterhPart1s.forEach(([funcName, func]) => {
+    const part1s = [["Own", p1] as FunctionEntryType, ...otherPart1s].filter(
+      ([, fn]) => typeof fn === "function"
+    );
+    const part2s = [["Own", p2] as FunctionEntryType, ...otherPart2s].filter(
+      ([, fn]) => typeof fn === "function"
+    );
+
     Deno.bench({
-      name: `${year}/${folder}: ${funcName}`,
-      group: "Part 1",
+      name: `${year}/${folder}: Read File`,
       fn: () => {
-        func(inputstring);
+        fs.readFileSync(inputPath, { encoding: "utf8" });
       },
     });
-  })
 
-  oterhPart2s.forEach(([funcName, func]) => {
-    Deno.bench({
-      name: `${year}/${folder}: ${funcName}`,
-      group: "Part 2",
-      fn: () => {
-        func(inputstring);
-      },
+    part1s.forEach(([name, fn], index) => {
+      Deno.bench({
+        name: `${year}/${folder}: ${name}`,
+        group: `${year}/${folder} Part 1`,
+        baseline: index === 0,
+        fn: () => {
+          fn(inputString);
+        },
+      });
     });
-  })
 
-
+    part2s.forEach(([name, fn], index) => {
+      Deno.bench({
+        name: `${year}/${folder}: ${name}`,
+        group: `${year}/${folder} Part 2`,
+        baseline: index === 0,
+        fn: () => {
+          fn(inputString);
+        },
+      });
+    });
+  }
 }
