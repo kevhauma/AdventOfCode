@@ -1,4 +1,4 @@
-const pattern = Array.from({ length: 2000 }).flatMap(() => 'roygbv'.split(''));
+const endlessPattern = Array.from({ length: 2000 }).flatMap(() => 'roygbv'.split(''));
 const prepareData = (inputString: string) => {
   const program = inputString.split('').filter(Boolean);
 
@@ -12,7 +12,7 @@ Part one
 export const p1 = (inputString: string) => {
   const program = prepareData(inputString);
 
-  let remainingPattern = pattern.slice(1)
+  let remainingPattern = endlessPattern.slice(1)
   let distance = 1
   program.forEach((instruction) => {
     const nextIndex = remainingPattern.indexOf(instruction) + 1;
@@ -26,31 +26,27 @@ export const p1 = (inputString: string) => {
 /*
 Part two
 */
+const pattern = 'roygbv';
+const order = [pattern[0], ...pattern.slice(1).split('').reverse()]; // 'rvbgyo'
+
 export const p2 = (inputString: string) => {
   const program = prepareData(inputString);
 
-  let remainingPattern = pattern.slice(1)
-  let remainingProgram = [...program]
-  let distance = 0
-  while (remainingProgram.length > 0) {
+  const counts = program.reduce((acc, instruction) => {
+    acc[instruction] = (acc[instruction] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
 
-    // find instruction of program that has the longest distance in the pattern
-    const nextInstruction = remainingProgram.reduce((max, instruction) => {
-      const nextIndex = remainingPattern.indexOf(instruction) + 1;
-      if (nextIndex > max.distance)
-        return { distance: nextIndex, nextStation: instruction }
-      return max
-    }, { distance: -1, nextStation: null } as { distance: number, nextStation: string | null })
+  const stations = order.filter((station) => counts[station]);
 
+  let distance = program.length * pattern.length; // every instruction travels a full cycle
+  let previous = pattern[0]; // we start sitting just after the first 'r'
+  stations.forEach((station) => {
+    if (station === previous) return; // the starting 'r' is not a change
+    // changing station costs 1, plus 1 more for each empty station we skip over
+    distance -= order.indexOf(station) - order.indexOf(previous);
+    previous = station;
+  });
 
-    // add distance and move the pattern along
-    distance += nextInstruction.distance;
-    remainingPattern = remainingPattern.slice(nextInstruction.distance)
-    // filter out the instruction found from the program
-    const remainingProgramIndex = remainingProgram.indexOf(nextInstruction.nextStation || '')
-    remainingProgram = remainingProgram.filter((_val, i) => i !== remainingProgramIndex)
-  }
-
-  return distance
-
+  return distance;
 };
