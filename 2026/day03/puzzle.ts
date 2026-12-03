@@ -27,7 +27,7 @@ export const p1 = (inputString: string) => {
           for (let side = 1; side <= maxSide; side++) {
             if (field[rowIndex][colIndex + side] === "#" && 
               field[rowIndex + side][colIndex] === "#" && 
-              field[rowIndex + side][colIndex + side]) {
+              field[rowIndex + side][colIndex + side] === "#") {
               squares++;
             }
           }
@@ -70,7 +70,6 @@ export const p2 = (inputString: string) => {
         }
       }
     }
-    console.log(orientedSquares / 4)
     total += orientedSquares / 4 // each square is found once per edge
   })
   return total
