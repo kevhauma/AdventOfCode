@@ -34,7 +34,6 @@ export const p1 = (inputString: string) => {
         }
        })
     })
-    console.log({squares})
     total += squares
   })
   return total
@@ -44,5 +43,35 @@ export const p1 = (inputString: string) => {
 Part two
 */
 export const p2 = (inputString: string) => {
-  const data = prepareData(inputString);
+  const fields = prepareData(inputString);
+
+  let total = 0
+  fields.forEach(field => {
+    const isTree = (row: number, col: number) => field[row]?.[col] === "#";
+    const trees: Array<[number, number]> = [];
+    field.forEach((row, rowIndex) =>
+      row.forEach((space, colIndex) => {
+        if (space === "#") trees.push([rowIndex, colIndex]);
+      })
+    );
+
+    let orientedSquares = 0
+    for (const [aRow, aCol] of trees) {
+      for (const [bRow, bCol] of trees) {
+        const edgeRow = bRow - aRow;
+        const edgeCol = bCol - aCol;
+        if (edgeRow === 0 && edgeCol === 0) continue;
+        // treat A->B as one edge, rotate it 90° to reach the square's other two corners
+        if (
+          isTree(bRow + edgeCol, bCol - edgeRow) &&
+          isTree(aRow + edgeCol, aCol - edgeRow)
+        ) {
+          orientedSquares++;
+        }
+      }
+    }
+    console.log(orientedSquares / 4)
+    total += orientedSquares / 4 // each square is found once per edge
+  })
+  return total
 };
