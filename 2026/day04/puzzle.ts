@@ -47,5 +47,5 @@ Part two
 */
 export const p2 = (inputString: string) => {
   const data = prepareData(inputString);
- 
+  return calculateBarcode(data.join('').split(''))
 };
