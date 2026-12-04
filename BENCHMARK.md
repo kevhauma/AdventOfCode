@@ -95,3 +95,4 @@ CPU: Apple M2 Pro · Runtime: Deno/2.5.6 x86_64-apple-darwin
 | day01 | 263.2 µs | 255.5 µs |
 | day02 | 4.1 ms | 39.1 µs |
 | day03 | 356.6 µs | 78.1 ms |
+| day04 | 527.7 µs | 10.3 ms |
