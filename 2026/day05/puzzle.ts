@@ -19,7 +19,7 @@ const instructionMap = [
     match: (st: string) => st.includes('->'),
     handle: (val: number, str: string) => {
       const [from, to] = str.split('->');
-      return Number(`${val}`.replace(new RegExp(`${from}`,'gi'), to))
+      return Number(`${val}`.replace(new RegExp(`${from}`, 'gi'), to))
     }
   }
   , {
@@ -40,7 +40,7 @@ Part one
 export const p1 = (inputString: string) => {
   const data = prepareData(inputString);
   const res: Record<number, boolean> = {}
-  
+
   data.forEach(button1 => {
     const instr1 = instructionMap.find(instr => instr.match(button1))
     const r1 = Math.floor(instr1?.handle(0, button1) || 0)
@@ -56,14 +56,35 @@ export const p1 = (inputString: string) => {
       })
     })
   })
-  console.log(Object.keys(res))
-return Object.keys(res).reduce((sum,acc)=>sum + Number(acc),0)
+
+  return Object.keys(res).reduce((sum, acc) => sum + Number(acc), 0)
 
 };
 
 /*
 Part two
 */
+
+
 export const p2 = (inputString: string) => {
   const data = prepareData(inputString);
+  const res: Record<number, boolean> = {}
+
+  const stack = [0]
+  while (stack.length) {
+    const accumulated = stack.pop()!
+    if (res[accumulated]) continue;
+    res[accumulated] = true
+
+    data.forEach(button => {
+      const instr = instructionMap.find(instr => instr.match(button))
+      const next = Math.floor(instr?.handle(accumulated, button) || 0)
+      const inRange = next >= 0 && next <= 9999
+      if (inRange) stack.push(next)
+    })
+  }
+
+  return Object.keys(res).reduce((sum, acc) => sum + Number(acc), 0)
+
+
 };
