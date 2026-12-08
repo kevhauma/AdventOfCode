@@ -4,12 +4,7 @@ const prepareData = (inputString: string) => {
   return { seed, start: Number(start), length: Number(length) };
 };
 
-/*
-Part one
-*/
-
-export const p1 = (inputString: string) => {
-  const { seed, start, length } = prepareData(inputString);
+const findPassword = (seed:string,start:number,length:number) => {
   let sequence = seed
   let index = 1
   while (sequence.length <= start + length) {
@@ -17,13 +12,22 @@ export const p1 = (inputString: string) => {
     sequence += partToAdd.split('').reverse().join('')
     index++
   }
+  return sequence.slice(start - 1, (start - 1) + length)
+}
 
-return sequence.slice(start-1,(start-1)+length)
+/*
+Part one
+*/
+
+export const p1 = (inputString: string) => {
+  const { seed, start, length } = prepareData(inputString);
+  return findPassword(seed,start,length)
 };
 
 /*
 Part two
 */
 export const p2 = (inputString: string) => {
-  const data = prepareData(inputString);
+  const { seed, start, length } = prepareData(inputString);
+  return findPassword(seed, start + 100000000000000, length)
 };
