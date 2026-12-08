@@ -47,7 +47,7 @@ export const p2 = (inputString: string) => {
     return seed[charIndex - 1]
   }
 
-  const passwordStart = start + 100000000000000    // start is 1-indexed position
+  const passwordStart = start + 100000000000000
   let password = ''
   for (let i = 0; i < length; i++) {
     password += charAt(passwordStart + i)
